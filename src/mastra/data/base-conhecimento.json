@@ -1,0 +1,86 @@
+[
+  {
+    "id": "faq-001",
+    "categoria": "billing",
+    "pergunta": "Meu pagamento não foi confirmado",
+    "resposta": "Pagamentos via cartão podem levar até 2 dias úteis para confirmação. Verifique seu rastreamento do pedido. Se passou desse prazo, entre em contato com o suporte informando o ID do pedido.",
+    "palavrasChave": ["pagamento", "confirmado", "caiu", "cobrança", "pedido", "pago"]
+  },
+  {
+    "id": "faq-002",
+    "categoria": "billing",
+    "pergunta": "Como cancelar minha assinatura?",
+    "resposta": "Acesse Configurações > Assinatura > Cancelar plano. O cancelamento é imediato e você mantém acesso até o fim do período já pago.",
+    "palavrasChave": ["cancelar", "assinatura", "plano", "desistir", "estorno"]
+  },
+  {
+    "id": "faq-003",
+    "categoria": "billing",
+    "pergunta": "Como solicitar reembolso?",
+    "resposta": "Reembolsos podem ser solicitados em até 7 dias após a compra. Abra um chamado de suporte com o ID do pedido e motivo do reembolso.",
+    "palavrasChave": ["reembolso", "devolução", "estorno", "dinheiro", "devolver"]
+  },
+  {
+    "id": "faq-004",
+    "categoria": "tecnico",
+    "pergunta": "Como resetar minha senha?",
+    "resposta": "Na tela de login, clique em 'Esqueci minha senha'. Você receberá um e-mail com link válido por 24 horas para criar uma nova senha.",
+    "palavrasChave": ["senha", "resetar", "redefinir", "esqueci", "login", "acesso"]
+  },
+  {
+    "id": "faq-005",
+    "categoria": "tecnico",
+    "pergunta": "O app está travando",
+    "resposta": "Tente: 1) Fechar e reabrir o app; 2) Limpar cache em Configurações > Armazenamento; 3) Atualizar para a versão mais recente na loja. Se persistir, informe modelo do dispositivo e versão do app.",
+    "palavrasChave": ["travando", "trava", "congelando", "lento", "crash", "fechar", "bug"]
+  },
+  {
+    "id": "faq-006",
+    "categoria": "tecnico",
+    "pergunta": "Não consigo fazer login",
+    "resposta": "Verifique se o e-mail está correto e se a conta foi confirmada. Tente resetar a senha. Se usar login social (Google/Apple), confira se a conta vinculada está ativa.",
+    "palavrasChave": ["login", "entrar", "acessar", "conta", "bloqueado", "credenciais"]
+  },
+  {
+    "id": "faq-007",
+    "categoria": "tecnico",
+    "pergunta": "Erro ao sincronizar dados",
+    "resposta": "Confira sua conexão com a internet. Deslogue e logue novamente. Se o erro continuar, anote a mensagem de erro exata e envie ao suporte.",
+    "palavrasChave": ["sincronizar", "sync", "erro", "dados", "conexão", "offline"]
+  },
+  {
+    "id": "faq-008",
+    "categoria": "duvida_geral",
+    "pergunta": "Qual o horário de atendimento?",
+    "resposta": "Nosso suporte funciona de segunda a sexta, das 9h às 18h (horário de Brasília). Fora desse horário, você pode abrir um chamado que será respondido no próximo dia útil.",
+    "palavrasChave": ["horário", "atendimento", "funcionamento", "disponível", "suporte"]
+  },
+  {
+    "id": "faq-009",
+    "categoria": "duvida_geral",
+    "pergunta": "Vocês aceitam PIX?",
+    "resposta": "Sim! Aceitamos PIX, cartão de crédito e boleto bancário. O PIX é confirmado em até 30 minutos em dias úteis.",
+    "palavrasChave": ["pix", "pagamento", "forma", "cartão", "boleto", "aceita"]
+  },
+  {
+    "id": "faq-010",
+    "categoria": "duvida_geral",
+    "pergunta": "Como entrar em contato com o suporte?",
+    "resposta": "Você pode abrir um chamado pelo app em Ajuda > Fale conosco, ou enviar e-mail para suporte@exemplo.com.",
+    "palavrasChave": ["contato", "suporte", "falar", "ajuda", "email", "chamado"]
+  },
+  {
+    "id": "faq-011",
+    "categoria": "duvida_geral",
+    "pergunta": "O serviço funciona em outros países?",
+    "resposta": "Atualmente o serviço está disponível apenas no Brasil. Estamos expandindo para outros países em breve.",
+    "palavrasChave": ["país", "internacional", "exterior", "região", "disponível"]
+  },
+  {
+    "id": "faq-012",
+    "categoria": "billing",
+    "pergunta": "Como alterar forma de pagamento?",
+    "resposta": "Acesse Configurações > Pagamentos > Formas de pagamento. Você pode adicionar ou remover cartões e definir um cartão padrão.",
+    "palavrasChave": ["pagamento", "cartão", "alterar", "forma", "cadastrar"]
+  }
+]
