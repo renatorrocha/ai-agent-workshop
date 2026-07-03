@@ -2,12 +2,12 @@
  * Scorers (evals) para o workflow de atendimento.
  * Demonstra métricas nativas do Mastra + scorer customizado de escalação.
  */
-import { createScorer } from '@mastra/core/evals';
+import { createScorer } from "@mastra/core/evals";
 import {
   createAnswerRelevancyScorer,
   createFaithfulnessScorer,
-} from '@mastra/evals/scorers/prebuilt';
-import { DEFAULT_MODEL } from '../config/model';
+} from "@mastra/evals/scorers/prebuilt";
+import { DEFAULT_MODEL } from "../config/model";
 
 type WorkflowInput = { pergunta: string; pedidoId?: string };
 
@@ -26,15 +26,15 @@ type GroundTruth = {
 
 /** Extrai a pergunta do input do workflow. */
 function extractPergunta(input: unknown): string {
-  if (input && typeof input === 'object' && 'pergunta' in input) {
+  if (input && typeof input === "object" && "pergunta" in input) {
     return String((input as WorkflowInput).pergunta);
   }
-  return String(input ?? '');
+  return String(input ?? "");
 }
 
 /** Extrai o resultado estruturado do output do workflow. */
 function extractWorkflowOutput(output: unknown): WorkflowOutput | null {
-  if (output && typeof output === 'object' && 'resposta' in output) {
+  if (output && typeof output === "object" && "resposta" in output) {
     return output as WorkflowOutput;
   }
   return null;
@@ -44,9 +44,9 @@ function extractWorkflowOutput(output: unknown): WorkflowOutput | null {
 function toAgentMessages(text: string) {
   return [
     {
-      role: 'assistant' as const,
-      content: { format: 2 as const, parts: [{ type: 'text' as const, text }] },
-      id: 'eval-msg',
+      role: "assistant" as const,
+      content: { format: 2 as const, parts: [{ type: "text" as const, text }] },
+      id: "eval-msg",
       createdAt: new Date(),
     },
   ];
@@ -56,12 +56,12 @@ function toAgentInput(pergunta: string) {
   return {
     inputMessages: [
       {
-        role: 'user' as const,
+        role: "user" as const,
         content: {
           format: 2 as const,
-          parts: [{ type: 'text' as const, text: pergunta }],
+          parts: [{ type: "text" as const, text: pergunta }],
         },
-        id: 'eval-input',
+        id: "eval-input",
         createdAt: new Date(),
       },
     ],
@@ -69,42 +69,47 @@ function toAgentInput(pergunta: string) {
 }
 
 /** Serializa contexto das tools em strings para o scorer de faithfulness. */
-function formatContexto(contexto: unknown, contextoEsperado?: string[]): string[] {
+function formatContexto(
+  contexto: unknown,
+  contextoEsperado?: string[],
+): string[] {
   const chunks: string[] = [];
 
   if (contextoEsperado?.length) {
     chunks.push(...contextoEsperado);
   }
 
-  if (contexto && typeof contexto === 'object') {
+  if (contexto && typeof contexto === "object") {
     const ctx = contexto as Record<string, unknown>;
     if (Array.isArray(ctx.resultados)) {
       for (const r of ctx.resultados as { resposta?: string }[]) {
         if (r.resposta) chunks.push(r.resposta);
       }
     }
-    if (typeof ctx.mensagem === 'string') {
+    if (typeof ctx.mensagem === "string") {
       chunks.push(ctx.mensagem);
     }
-    if (typeof ctx.status === 'string') {
+    if (typeof ctx.status === "string") {
       chunks.push(`Status: ${ctx.status}`);
     }
   }
 
-  return chunks.length > 0 ? chunks : ['Sem contexto disponível'];
+  return chunks.length > 0 ? chunks : ["Sem contexto disponível"];
 }
 
-const answerRelevancyBase = createAnswerRelevancyScorer({ model: DEFAULT_MODEL });
+const answerRelevancyBase = createAnswerRelevancyScorer({
+  model: DEFAULT_MODEL,
+});
 
 /**
  * Eval 1 — Relevância (métrica nativa: Answer Relevancy).
  * Verifica se a resposta aborda a pergunta do usuário.
  */
 export const relevanciaScorer = createScorer({
-  id: 'relevancia-atendimento',
-  name: 'Relevância da Resposta',
-  description: 'A resposta é relacionada à pergunta feita?',
-  type: 'agent',
+  id: "relevancia-atendimento",
+  name: "Relevância da Resposta",
+  description: "A resposta é relacionada à pergunta feita?",
+  type: "agent",
 })
   .generateScore(async ({ run }) => {
     const pergunta = extractPergunta(run.input);
@@ -129,10 +134,10 @@ export const relevanciaScorer = createScorer({
  * Verifica se a resposta usa o contexto das tools sem inventar informação.
  */
 export const fidelidadeScorer = createScorer({
-  id: 'fidelidade-atendimento',
-  name: 'Fidelidade ao Contexto',
-  description: 'A resposta usa o contexto retornado pelas tools, sem alucinar?',
-  type: 'agent',
+  id: "fidelidade-atendimento",
+  name: "Fidelidade ao Contexto",
+  description: "A resposta usa o contexto retornado pelas tools, sem alucinar?",
+  type: "agent",
 })
   .generateScore(async ({ run }) => {
     const pergunta = extractPergunta(run.input);
@@ -143,7 +148,10 @@ export const fidelidadeScorer = createScorer({
     if (output.escalado) return 1;
 
     const groundTruth = run.groundTruth as GroundTruth | undefined;
-    const context = formatContexto(output.contexto, groundTruth?.contextoEsperado);
+    const context = formatContexto(
+      output.contexto,
+      groundTruth?.contextoEsperado,
+    );
 
     const faithScorer = createFaithfulnessScorer({
       model: DEFAULT_MODEL,
@@ -160,7 +168,7 @@ export const fidelidadeScorer = createScorer({
   .generateReason(async ({ run, score }) => {
     const output = extractWorkflowOutput(run.output);
     if (output?.escalado) {
-      return 'Resposta de escalação — fidelidade ao contexto não se aplica (score=1).';
+      return "Resposta de escalação — fidelidade ao contexto não se aplica (score=1).";
     }
     return `Fidelidade ao contexto das tools: score=${score}`;
   });
@@ -170,11 +178,11 @@ export const fidelidadeScorer = createScorer({
  * Compara output.escalado com groundTruth.deveEscalar.
  */
 export const escalacaoScorer = createScorer({
-  id: 'escalacao-correta',
-  name: 'Escalação Correta',
+  id: "escalacao-correta",
+  name: "Escalação Correta",
   description:
-    'Perguntas de baixa confiança ou fora de escopo são escaladas para humano?',
-  type: 'agent',
+    "Perguntas de baixa confiança ou fora de escopo são escaladas para humano?",
+  type: "agent",
 })
   .generateScore(({ run }) => {
     const output = extractWorkflowOutput(run.output);

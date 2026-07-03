@@ -1,11 +1,11 @@
-import { createStep, createWorkflow } from '@mastra/core/workflows';
-import { z } from 'zod';
+import { createStep, createWorkflow } from "@mastra/core/workflows";
+import { z } from "zod";
 import {
   classificadorAgent,
   classificacaoSchema,
-} from '../agents/classificador-agent';
-import { buscarNaBaseDeConhecimento } from '../tools/buscar-base-conhecimento';
-import { consultarStatusPedido } from '../tools/consultar-status-pedido';
+} from "../agents/classificador-agent";
+import { buscarNaBaseDeConhecimento } from "../tools/buscar-base-conhecimento";
+import { consultarStatusPedido } from "../tools/consultar-status-pedido";
 
 const MENSAGEM_ESCALACAO = `Obrigado pelo contato! Sua solicitação foi encaminhada para nossa equipe de atendimento humano, que continuará o atendimento em breve.
 
@@ -16,16 +16,16 @@ Você receberá uma resposta por e-mail assim que um especialista analisar seu c
 /** Extrai ID de pedido da pergunta (ex: PED-123, pedido 456). */
 function extrairPedidoId(texto: string): string | undefined {
   const match = texto.match(/\b(PED-?\d+|\d{4,})\b/i);
-  return match?.[1]?.toUpperCase().replace(/^PED(\d)/, 'PED-$1');
+  return match?.[1]?.toUpperCase().replace(/^PED(\d)/, "PED-$1");
 }
 
 /** Schema compartilhado entre os steps de branch (requisito do .branch()). */
 const contextoStepInputSchema = z.object({
   pergunta: z.string(),
   pedidoId: z.string().optional(),
-  categoria: z.enum(['billing', 'tecnico', 'duvida_geral']),
+  categoria: z.enum(["billing", "tecnico", "duvida_geral"]),
   confianca: z.number(),
-  urgencia: z.enum(['baixa', 'media', 'alta']),
+  urgencia: z.enum(["baixa", "media", "alta"]),
 });
 
 const contextoStepOutputSchema = contextoStepInputSchema.extend({
@@ -45,13 +45,13 @@ const classificarStep = createStep(classificadorAgent, {
  * Step 2a (branch billing): consulta status do pedido via tool mockada.
  */
 const buscarBillingStep = createStep({
-  id: 'buscar-billing-step',
-  description: 'Consulta status de pagamento do pedido',
+  id: "buscar-billing-step",
+  description: "Consulta status de pagamento do pedido",
   inputSchema: contextoStepInputSchema,
   outputSchema: contextoStepOutputSchema,
   execute: async ({ inputData, requestContext }) => {
     const pedidoId =
-      inputData.pedidoId ?? extrairPedidoId(inputData.pergunta) ?? 'DEMO-001';
+      inputData.pedidoId ?? extrairPedidoId(inputData.pergunta) ?? "DEMO-001";
 
     const contexto = await consultarStatusPedido.execute(
       { pedidoId },
@@ -61,7 +61,7 @@ const buscarBillingStep = createStep({
     return {
       ...inputData,
       contexto,
-      tipoContexto: 'status_pedido',
+      tipoContexto: "status_pedido",
     };
   },
 });
@@ -70,20 +70,20 @@ const buscarBillingStep = createStep({
  * Step 2b (branch tecnico): busca na base de conhecimento técnica (RAG mockado).
  */
 const buscarTecnicoStep = createStep({
-  id: 'buscar-tecnico-step',
-  description: 'Busca FAQs técnicas na base de conhecimento',
+  id: "buscar-tecnico-step",
+  description: "Busca FAQs técnicas na base de conhecimento",
   inputSchema: contextoStepInputSchema,
   outputSchema: contextoStepOutputSchema,
   execute: async ({ inputData, requestContext }) => {
     const contexto = await buscarNaBaseDeConhecimento.execute(
-      { pergunta: inputData.pergunta, categoria: 'tecnico' },
+      { pergunta: inputData.pergunta, categoria: "tecnico" },
       { requestContext },
     );
 
     return {
       ...inputData,
       contexto,
-      tipoContexto: 'base_conhecimento_tecnico',
+      tipoContexto: "base_conhecimento_tecnico",
     };
   },
 });
@@ -92,20 +92,20 @@ const buscarTecnicoStep = createStep({
  * Step 2c (branch duvida_geral): busca na base de conhecimento geral.
  */
 const buscarGeralStep = createStep({
-  id: 'buscar-geral-step',
-  description: 'Busca FAQs gerais na base de conhecimento',
+  id: "buscar-geral-step",
+  description: "Busca FAQs gerais na base de conhecimento",
   inputSchema: contextoStepInputSchema,
   outputSchema: contextoStepOutputSchema,
   execute: async ({ inputData, requestContext }) => {
     const contexto = await buscarNaBaseDeConhecimento.execute(
-      { pergunta: inputData.pergunta, categoria: 'duvida_geral' },
+      { pergunta: inputData.pergunta, categoria: "duvida_geral" },
       { requestContext },
     );
 
     return {
       ...inputData,
       contexto,
-      tipoContexto: 'base_conhecimento_geral',
+      tipoContexto: "base_conhecimento_geral",
     };
   },
 });
@@ -122,22 +122,22 @@ const workflowOutputSchema = z.object({
  * Se confianca < 0.6, retorna mensagem padrão sem chamar o LLM respondedor.
  */
 const responderOuEscalarStep = createStep({
-  id: 'responder-ou-escalar-step',
-  description: 'Gera resposta final ou escala para atendimento humano',
+  id: "responder-ou-escalar-step",
+  description: "Gera resposta final ou escala para atendimento humano",
   inputSchema: z.object({
-    'buscar-billing-step': contextoStepOutputSchema.optional(),
-    'buscar-tecnico-step': contextoStepOutputSchema.optional(),
-    'buscar-geral-step': contextoStepOutputSchema.optional(),
+    "buscar-billing-step": contextoStepOutputSchema.optional(),
+    "buscar-tecnico-step": contextoStepOutputSchema.optional(),
+    "buscar-geral-step": contextoStepOutputSchema.optional(),
   }),
   outputSchema: workflowOutputSchema,
   execute: async ({ inputData, mastra }) => {
     const dadosBranch =
-      inputData['buscar-billing-step'] ??
-      inputData['buscar-tecnico-step'] ??
-      inputData['buscar-geral-step'];
+      inputData["buscar-billing-step"] ??
+      inputData["buscar-tecnico-step"] ??
+      inputData["buscar-geral-step"];
 
     if (!dadosBranch) {
-      throw new Error('Nenhum branch de contexto foi executado');
+      throw new Error("Nenhum branch de contexto foi executado");
     }
 
     const classificacao = {
@@ -155,9 +155,9 @@ const responderOuEscalarStep = createStep({
       };
     }
 
-    const agent = mastra?.getAgent('respondedorAgent');
+    const agent = mastra?.getAgent("respondedorAgent");
     if (!agent) {
-      throw new Error('Agente respondedorAgent não encontrado');
+      throw new Error("Agente respondedorAgent não encontrado");
     }
 
     const prompt = `Pergunta do usuário:
@@ -186,10 +186,10 @@ Gere uma resposta de suporte profissional e empática usando APENAS o contexto a
  * Orquestra: classificação → branch por categoria → resposta ou escalação.
  */
 export const atendimentoWorkflow = createWorkflow({
-  id: 'atendimento-workflow',
+  id: "atendimento-workflow",
   inputSchema: z.object({
-    pergunta: z.string().describe('Pergunta ou solicitação do usuário'),
-    pedidoId: z.string().optional().describe('ID do pedido, se aplicável'),
+    pergunta: z.string().describe("Pergunta ou solicitação do usuário"),
+    pedidoId: z.string().optional().describe("ID do pedido, se aplicável"),
   }),
   outputSchema: workflowOutputSchema,
 })
@@ -207,15 +207,15 @@ export const atendimentoWorkflow = createWorkflow({
   })
   .branch([
     [
-      async ({ inputData }) => inputData.categoria === 'billing',
+      async ({ inputData }) => inputData.categoria === "billing",
       buscarBillingStep,
     ],
     [
-      async ({ inputData }) => inputData.categoria === 'tecnico',
+      async ({ inputData }) => inputData.categoria === "tecnico",
       buscarTecnicoStep,
     ],
     [
-      async ({ inputData }) => inputData.categoria === 'duvida_geral',
+      async ({ inputData }) => inputData.categoria === "duvida_geral",
       buscarGeralStep,
     ],
   ])

@@ -1,10 +1,10 @@
-import { createTool } from '@mastra/core/tools';
-import { z } from 'zod';
-import baseConhecimento from '../data/base-conhecimento.json';
+import { createTool } from "@mastra/core/tools";
+import { z } from "zod";
+import baseConhecimento from "../data/base-conhecimento.json";
 
 type FaqItem = {
   id: string;
-  categoria: 'billing' | 'tecnico' | 'duvida_geral';
+  categoria: "billing" | "tecnico" | "duvida_geral";
   pergunta: string;
   resposta: string;
   palavrasChave: string[];
@@ -19,8 +19,8 @@ const faqs = baseConhecimento as FaqItem[];
 function tokenizar(texto: string): string[] {
   return texto
     .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
     .split(/\W+/)
     .filter((t) => t.length > 2);
 }
@@ -30,15 +30,15 @@ function tokenizar(texto: string): string[] {
  * Usada nos branches "tecnico" e "duvida_geral" do workflow.
  */
 export const buscarNaBaseDeConhecimento = createTool({
-  id: 'buscar-na-base-de-conhecimento',
+  id: "buscar-na-base-de-conhecimento",
   description:
-    'Busca na base de conhecimento (FAQs) os itens mais relevantes para uma pergunta de suporte',
+    "Busca na base de conhecimento (FAQs) os itens mais relevantes para uma pergunta de suporte",
   inputSchema: z.object({
-    pergunta: z.string().describe('Pergunta do usuário'),
+    pergunta: z.string().describe("Pergunta do usuário"),
     categoria: z
-      .enum(['billing', 'tecnico', 'duvida_geral'])
+      .enum(["billing", "tecnico", "duvida_geral"])
       .optional()
-      .describe('Filtrar por categoria (tecnico ou duvida_geral)'),
+      .describe("Filtrar por categoria (tecnico ou duvida_geral)"),
   }),
   outputSchema: z.object({
     resultados: z.array(
@@ -74,13 +74,15 @@ export const buscarNaBaseDeConhecimento = createTool({
       .slice(0, 3);
 
     return {
-      resultados: scored.map(({ id, pergunta, resposta, score, categoria }) => ({
-        id,
-        pergunta,
-        resposta,
-        score,
-        categoria,
-      })),
+      resultados: scored.map(
+        ({ id, pergunta, resposta, score, categoria }) => ({
+          id,
+          pergunta,
+          resposta,
+          score,
+          categoria,
+        }),
+      ),
       totalEncontrados: scored.length,
     };
   },

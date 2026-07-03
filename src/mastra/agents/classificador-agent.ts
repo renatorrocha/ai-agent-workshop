@@ -1,7 +1,7 @@
-import { z } from 'zod';
-import { Agent } from '@mastra/core/agent';
-import { DEFAULT_MODEL } from '../config/model';
-import { classificarUrgencia } from '../tools/classificar-urgencia';
+import { z } from "zod";
+import { Agent } from "@mastra/core/agent";
+import { DEFAULT_MODEL } from "../config/model";
+import { classificarUrgencia } from "../tools/classificar-urgencia";
 
 /**
  * Schema de saída estruturada do classificador.
@@ -9,14 +9,20 @@ import { classificarUrgencia } from '../tools/classificar-urgencia';
  */
 export const classificacaoSchema = z.object({
   categoria: z
-    .enum(['billing', 'tecnico', 'duvida_geral'])
-    .describe('Categoria da pergunta: billing (pagamentos), tecnico (problemas técnicos), duvida_geral'),
+    .enum(["billing", "tecnico", "duvida_geral"])
+    .describe(
+      "Categoria da pergunta: billing (pagamentos), tecnico (problemas técnicos), duvida_geral",
+    ),
   confianca: z
     .number()
     .min(0)
     .max(1)
-    .describe('Confiança na classificação (0 a 1). Use < 0.6 para casos ambíguos ou fora de escopo.'),
-  urgencia: z.enum(['baixa', 'media', 'alta']).describe('Nível de urgência da solicitação'),
+    .describe(
+      "Confiança na classificação (0 a 1). Use < 0.6 para casos ambíguos ou fora de escopo.",
+    ),
+  urgencia: z
+    .enum(["baixa", "media", "alta"])
+    .describe("Nível de urgência da solicitação"),
 });
 
 export type Classificacao = z.infer<typeof classificacaoSchema>;
@@ -27,8 +33,8 @@ export type Classificacao = z.infer<typeof classificacaoSchema>;
  * Usa a tool classificarUrgencia para demonstrar agent + tool.
  */
 export const classificadorAgent = new Agent({
-  id: 'classificador-agent',
-  name: 'Classificador de Suporte',
+  id: "classificador-agent",
+  name: "Classificador de Suporte",
   instructions: `Você é um agente classificador de tickets de suporte técnico.
 
 Sua ÚNICA função é analisar a pergunta do usuário e classificá-la. NÃO responda ao usuário.

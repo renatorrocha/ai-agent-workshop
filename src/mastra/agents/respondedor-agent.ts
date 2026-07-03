@@ -1,5 +1,5 @@
-import { Agent } from '@mastra/core/agent';
-import { DEFAULT_MODEL } from '../config/model';
+import { Agent } from "@mastra/core/agent";
+import { DEFAULT_MODEL } from "../config/model";
 
 /**
  * Agente Respondedor — gera a resposta final ao usuário.
@@ -7,8 +7,8 @@ import { DEFAULT_MODEL } from '../config/model';
  * Não possui tools: usa apenas o contexto fornecido.
  */
 export const respondedorAgent = new Agent({
-  id: 'respondedor-agent',
-  name: 'Respondedor de Suporte',
+  id: "respondedor-agent",
+  name: "Respondedor de Suporte",
   instructions: `Você é um agente de suporte técnico profissional e empático.
 
 Regras:

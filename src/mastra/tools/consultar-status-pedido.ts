@@ -1,12 +1,13 @@
-import { createTool } from '@mastra/core/tools';
-import { z } from 'zod';
+import { createTool } from "@mastra/core/tools";
+import { z } from "zod";
 
-type StatusPedido = 'pago' | 'pendente' | 'cancelado';
+type StatusPedido = "pago" | "pendente" | "cancelado";
 
 const MENSAGENS: Record<StatusPedido, string> = {
-  pago: 'Pagamento confirmado. O pedido foi processado com sucesso.',
-  pendente: 'Pagamento em processamento. Aguarde até 2 dias úteis para confirmação.',
-  cancelado: 'Pedido cancelado. Nenhuma cobrança foi realizada.',
+  pago: "Pagamento confirmado. O pedido foi processado com sucesso.",
+  pendente:
+    "Pagamento em processamento. Aguarde até 2 dias úteis para confirmação.",
+  cancelado: "Pedido cancelado. Nenhuma cobrança foi realizada.",
 };
 
 /**
@@ -17,7 +18,7 @@ function statusDoPedido(pedidoId: string): StatusPedido {
   for (let i = 0; i < pedidoId.length; i++) {
     hash = (hash + pedidoId.charCodeAt(i) * (i + 1)) % 3;
   }
-  const statuses: StatusPedido[] = ['pago', 'pendente', 'cancelado'];
+  const statuses: StatusPedido[] = ["pago", "pendente", "cancelado"];
   return statuses[hash]!;
 }
 
@@ -26,14 +27,14 @@ function statusDoPedido(pedidoId: string): StatusPedido {
  * Usada no branch "billing" do workflow de atendimento.
  */
 export const consultarStatusPedido = createTool({
-  id: 'consultar-status-pedido',
-  description: 'Consulta o status de pagamento de um pedido pelo ID',
+  id: "consultar-status-pedido",
+  description: "Consulta o status de pagamento de um pedido pelo ID",
   inputSchema: z.object({
-    pedidoId: z.string().describe('Identificador do pedido (ex: PED-123)'),
+    pedidoId: z.string().describe("Identificador do pedido (ex: PED-123)"),
   }),
   outputSchema: z.object({
     pedidoId: z.string(),
-    status: z.enum(['pago', 'pendente', 'cancelado']),
+    status: z.enum(["pago", "pendente", "cancelado"]),
     mensagem: z.string(),
     dataConsulta: z.string(),
   }),
